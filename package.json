@@ -1,0 +1,16 @@
+{
+  "name": "it-tuitor",
+  "version": "0.1.0",
+  "description": "AI tutor for IT students with a warm, Filipino-friendly personality",
+  "type": "module",
+  "main": "src/personality/index.js",
+  "scripts": {
+    "test": "node --test \"tests/**/*.test.js\"",
+    "demo": "node scripts/serve.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "UNLICENSED",
+  "private": true
+}
