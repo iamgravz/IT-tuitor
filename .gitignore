@@ -1,10 +1,27 @@
+# Dependencies and builds
 node_modules/
-dist/
+.next/
+.next-e2e/
+out/
+*.tsbuildinfo
+
+# Local data and secrets
+.data/
 .env
 .env.*
-*.log
+!.env.example
+.vercel
+
+# Test output
+playwright-report/
+test-results/
+
+# OS and editors
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
-.vercel
+*.log
+
+# Copied from node_modules on install
+/public/monaco
