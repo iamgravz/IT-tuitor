@@ -27,4 +27,4 @@ Every piece of text the tutor shows is escaped before it goes into the page (`es
 
 ## What is served
 
-Only `dist/`: the demo and the personality module. No secrets, no `.env`, no tests or configuration. The Vercel token lives only in GitHub Actions secrets.
+Only `dist/`: the demo and the personality module. No secrets, no `.env`, no tests or configuration. The project uses no tokens: Vercel deploys through its GitHub connection.

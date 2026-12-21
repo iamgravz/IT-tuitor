@@ -7,7 +7,7 @@ npm test           unit tests
 npm run e2e        end-to-end tests in headless Chrome
 ```
 
-All of them run on every push in GitHub Actions. A push to main goes live only if they all pass.
+All of them run on every push in GitHub Actions. The type check and unit tests also run inside Vercel's build, so a push that fails them is not deployed.
 
 ## Static analysis
 

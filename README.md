@@ -88,4 +88,4 @@ Details are in [docs/testing.md](docs/testing.md).
 
 ## Going live
 
-Every push runs the checks in GitHub Actions. A push to `main` that passes them is deployed to Vercel. See [docs/deployment.md](docs/deployment.md) for the secrets, rolling back and deploying by hand.
+Vercel deploys every push to `main` through its GitHub connection; no token is needed. Its build runs the type check and unit tests first, so a push that fails them does not go live. GitHub Actions runs every check, end-to-end tests included, on each push. See [docs/deployment.md](docs/deployment.md) for rolling back and deploying by hand.
