@@ -1,0 +1,96 @@
+# Every push and pull request: type check, unit tests, a dependency audit and end-to-end tests in headless Chrome.
+# A push to main that passes them goes live on Vercel. Vercel's own Git deployments are off (vercel.json),
+# so nothing reaches the live site without passing this workflow first.
+name: CI/CD
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Tests and checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Dependency audit
+        run: npm audit --audit-level=moderate
+
+      - name: Static analysis (TypeScript, checkJs)
+        run: npm run analyse
+
+      - name: Unit tests
+        run: npm test
+
+      # A real Chrome clicking through the built site: keyboard, phone width, the CSP, every tutor reaction.
+      - name: End-to-end tests (headless Chrome)
+        run: npm run e2e
+
+  deploy:
+    name: Deploy to it-tuitor.vercel.app
+    needs: test
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: production
+    concurrency:
+      group: production
+      cancel-in-progress: false
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_CLI: vercel@69.6.0
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      # Each secret is checked first, so a missing one is named instead of failing as a bare Vercel error.
+      - name: Check the deploy secrets
+        run: |
+          [ -n "$VERCEL_TOKEN" ] || { echo "::error::VERCEL_TOKEN is not set. Create a token at https://vercel.com/account/tokens and add it as a repository secret."; exit 1; }
+          [[ "$VERCEL_ORG_ID" == team_* || "$VERCEL_ORG_ID" == user_* ]] || { echo "::error::VERCEL_ORG_ID is missing or wrong. It is orgId in .vercel/project.json."; exit 1; }
+          [[ "$VERCEL_PROJECT_ID" == prj_* ]] || { echo "::error::VERCEL_PROJECT_ID is missing or wrong. It is projectId in .vercel/project.json."; exit 1; }
+          echo "Secrets look right."
+
+      - name: Build the release
+        run: |
+          npx --yes "$VERCEL_CLI" pull --yes --environment=production --token="$VERCEL_TOKEN"
+          npx --yes "$VERCEL_CLI" build --prod --token="$VERCEL_TOKEN"
+
+      - name: Go live
+        run: npx --yes "$VERCEL_CLI" deploy --prebuilt --prod --token="$VERCEL_TOKEN"
+
+      - name: Check the live site
+        run: |
+          site=https://it-tuitor.vercel.app
+          home=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' "$site/")
+          echo "/ -> $home"
+          [[ "$home" == 30[78]*"/demo/" ]] || { echo "::error::/ does not redirect to /demo/."; exit 1; }
+          for path in /demo/ /demo/app.js /src/personality/index.js; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "$site$path")
+            echo "$path -> $code"
+            [ "$code" = 200 ] || { echo "::error::$path answered $code."; exit 1; }
+          done
+          curl -sI "$site/demo/" | grep -qi "^content-security-policy: default-src 'self'" || { echo "::error::The live site sends no Content Security Policy."; exit 1; }
+          echo "Live site is up, with its security headers."
