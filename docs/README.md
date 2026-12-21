@@ -2,10 +2,10 @@
 
 | Document | What it covers |
 |---|---|
-| [requirements.md](requirements.md) | The personality specification, requirement by requirement, with where each one is built and which test proves it |
-| [architecture.md](architecture.md) | How the personality module is put together: settings, line bank, engine, guard, LLM prompt |
-| [testing.md](testing.md) | Static analysis, unit tests and end-to-end tests: how to run them and what each one proves |
-| [deployment.md](deployment.md) | How Vercel deploys from GitHub with checks in its build, rolling back, deploying by hand |
-| [security.md](security.md) | Content Security Policy and headers, the humiliation guard, what is and is not sent to the browser |
+| [architecture.md](architecture.md) | Stack, folders, how requests and data flow, NEXA, grading, XP, the code runner |
+| [requirements.md](requirements.md) | NEXA's personality rules, where each one is built and which test proves it |
+| [testing.md](testing.md) | Lint, type check, unit tests and end-to-end tests: how to run them and what they prove |
+| [deployment.md](deployment.md) | Vercel, the production database and environment variables, what is not ready yet, rolling back |
+| [security.md](security.md) | Secrets, sign-in and roles, exam protection, the code sandbox, headers, rate limits, known advisories |
 
-Start with the [main README](../README.md) for installing and running.
+Start with the [main README](../README.md) to install and run the app.

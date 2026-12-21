@@ -1,60 +1,48 @@
-# Requirements
+# NEXA personality requirements
 
-The source is the **AI Tutor Personality & Humor System** specification. Its core principle:
+These come from the **AI Tutor Personality & Humor System** specification. Its core principle:
 
 > The tutor should always leave the student with: *"Okay, mali ako — pero alam ko na ngayon kung bakit, at kaya ko pang subukan ulit."*
 
-Each requirement below names where it is built and which test proves it. Unit tests are in `tests/unit/personality.test.js`, end-to-end tests in `tests/e2e/run.mjs`.
+Each requirement names where it is built and which test proves it. Unit tests are in `tests/unit/nexa.test.ts`, end-to-end tests in `tests/e2e/flows.spec.ts`. The platform's features and whether each one is real, an offline fallback or planned are listed in the [README](../README.md#what-is-in-it).
 
 ## Personality and language
 
-| ID | Requirement | Built in | Proved by |
-|---|---|---|---|
-| P-01 | Warm, funny, Filipino-friendly tutor: a funny IT senior / helpful classmate / chill professor | `src/personality/lines.js`, `prompt.js` | unit: *every event has lines for every tone and both variants* |
-| P-02 | English, Tagalog, Taglish or Auto; Auto matches the student's language | `language.js`, `config.js` | unit: *language detection*; e2e: *Auto language follows how the student writes* |
-| P-03 | Technical terms stay in English ("staging area", never "lugar ng pagtatanghal") | every line in `lines.js`; rule in `prompt.js` | unit: *system prompt reflects tone, language and context* |
-| P-04 | About 70% explanation, 20% encouragement, 10% humor; not every reply is a joke | `tutor.js`: humor only in the opener and an occasional aside (`ASIDE_RATE`, `PLAIN_OPENER_RATE`) | unit: *correct and wrong answers pick from the right pool* |
-| P-05 | Humor is context-aware: tied to the topic, the answer and progress | `tutor.js` (`TOPIC_ASIDES`, question `aside`) | unit: *a question-specific aside is preferred over generic topic jokes* |
+| Requirement | Built in | Proved by |
+|---|---|---|
+| A warm, funny, Filipino-friendly tutor: a helpful IT senior | `lib/ai/nexa/lines.ts`, `services/ai/prompt.ts` | unit: *has lines for every event, tone and language* |
+| English, Tagalog, Taglish or Auto. Auto follows how the student writes | `lib/ai/nexa/language.ts`, profile settings | unit: *follows the setting, and the student in Auto* |
+| Technical terms stay in English | every line in `lines.ts`; the rule in `prompt.ts` | review of the line bank |
+| About 70% explanation, 20% encouragement, 10% humor. Humor sits in a short opener and an occasional aside, never inside the explanation | `lib/ai/nexa/engine.ts` (`ASIDE_RATE`, `PLAIN_OPENER_RATE`) | unit: *keeps the explanation whole, with humor only around it* |
+| Four tones: Professional (no jokes), Chill, Friendly (default), Chaotic IT | `engine.ts`, `lines.ts`, profile settings | unit: *never adds jokes in Professional tone* |
+| Humor fits the topic: Git, databases, networking, security, programming | `TOPIC_ASIDES` in `lines.ts`, a question's own aside | unit: *has lines for every event, tone and language* |
 
 ## Never humiliate
 
-| ID | Requirement | Built in | Proved by |
-|---|---|---|---|
-| H-01 | Never "Ang dali lang niyan", "Bakit hindi mo alam?", "Basic lang yan", "Mali ka na naman", "Hindi ka talaga marunong", "Common sense yan", "Paano ka magiging IT?" | `guard.js` | unit: *guard catches the banned phrases from the spec* |
-| H-02 | No built-in line jokes about the student | `lines.js` | unit: *no built-in line humiliates the student* |
-| H-03 | Admin-written lines and LLM replies are filtered too | `tutor.js` (custom lines), `guard.sanitize` | unit: *admin custom lines are used, and unsafe ones are ignored*, *sanitize drops only the bad sentence*; e2e: *a humiliating custom line is blocked* |
+| Requirement | Built in | Proved by |
+|---|---|---|
+| Never "Ang dali lang niyan", "Bakit hindi mo alam?", "Basic lang yan", "Mali ka na naman", "Hindi ka talaga marunong", "Common sense yan", "Paano ka magiging IT?" | `lib/ai/nexa/guard.ts` | unit: *catches the phrases the spec bans* |
+| No built-in line jokes about the student | `lines.ts` | unit: *never humiliates the student, in lines or topic jokes* |
+| Admin-written lines and Claude's replies are checked too | admin actions refuse unsafe lines; `services/ai/tutor.ts` drops unsafe sentences while streaming | unit: *ignores an unsafe line from the database*, *drops only the sentence that breaks the rule*; e2e: *a line that mocks students is refused* |
 
 ## Situations
 
-| ID | Situation | Event | Proved by |
-|---|---|---|---|
-| S-01 | Correct answer: varied celebration, no line twice in a row | `correct` | unit: *lines do not repeat back to back* |
-| S-02 | Wrong answer: lower anxiety first, then explain | `wrong` | e2e: *a wrong answer shows the right option and the explanation* |
-| S-03 | Same mistake again: never annoyed, explain it differently | `repeatMistake` (`explainDifferently: true`) | unit + e2e: *the same concept missed twice is explained a different way* |
-| S-04 | Many wrong: not discouraging; offer Review Topic, Try Easier Quiz, Ask AI Tutor | `struggling` | unit + e2e: *three wrong in a row…* |
-| S-05 | Sudden improvement ("From 50% to 80%? Character development!") | `improved` | unit: *exam summary: perfect score and improvement* |
-| S-06 | 100% | `perfect` | e2e: *a perfect run shows the results* |
-| S-07 | Low score: no jokes about intelligence; weak topics, recommended lessons, easier practice, retry | `lowScore` | unit: *exam summary: low score lists weak topics and next steps* |
-| S-08 | Exam complete: one light line, then results shown professionally | `examComplete` | unit: *exam summary…* |
-
-## Settings
-
-| ID | Requirement | Built in | Proved by |
-|---|---|---|---|
-| T-01 | Tones Professional, Chill, Friendly (default), Chaotic IT; student switches in Settings | `config.js` | unit: *settings: defaults, limits and humor switch* |
-| T-02 | Professional mode: concise, no humor | `lines.js` (professional pools), `prompt.js` | unit + e2e: *professional mode…* |
-| A-01 | Admin: humor on/off | `config.js` | e2e: *admin: humor off disables Friendly and Chaotic IT* |
-| A-02 | Admin: language preference (default Auto) | `config.js` | unit: *settings…* |
-| A-03 | Admin: humor intensity (allowed tones, default tone) | `config.js` | unit: *settings…* |
-| A-04 | Admin: response categories (which events get humor) | `config.js`, `tutor.js` | unit: *admin can turn humor off for one event* |
-| A-05 | Admin: custom witty responses | `config.js`, `tutor.js` | unit: *admin custom lines…* |
-
-## Quality
-
-| ID | Requirement | Proved by |
+| Situation | What NEXA does | Proved by |
 |---|---|---|
-| Q-01 | Usable by keyboard alone | e2e: *keyboard only* |
-| Q-02 | Usable on a phone | e2e: *phone width* |
-| Q-03 | Screen reader structure: language, landmarks, labels, live replies | e2e: *screen reader structure* |
-| Q-04 | No inline scripts; strict Content Security Policy enforced | e2e: *security headers match vercel.json…* |
-| Q-05 | Type-safe code | `npm run analyse` (TypeScript `checkJs`, strict) |
+| Correct answer | A short opener, sometimes a topic joke | unit: *calls a correct answer after misses an improvement* |
+| Wrong answer | Encouragement, the explanation, a hint before the retry | e2e: *quiz: a miss gives a hint, the retry is graded* |
+| The same topic missed again | Explains it a different way | unit: *explains a topic missed before in a different way* |
+| Three misses in a row | Offers Review topic, Try an easier quiz, Ask NEXA | unit: *offers review, an easier quiz and NEXA after three misses in a row* |
+| Sudden improvement | Celebrates the jump (15 points or more) | unit: *notices a jump of 15 points or more* |
+| Quiz or exam results | Perfect, high or low score reaction, strong and weak topics | unit: *names perfect scores and weak topics, weakest first* |
+| During an exam | NEXA is locked: no hints, no chat | e2e: *exam: … NEXA locked until submitted* |
+
+## Admin settings
+
+| Setting | Built in | Proved by |
+|---|---|---|
+| AI on or off (off = offline tutor) | admin NEXA settings, `tutorMode()` | e2e: *NEXA answers offline from the lessons* |
+| Humor on or off (off = Professional tone for everyone) | admin NEXA settings, `services/nexa-lines.ts` | manual |
+| Humor per situation | **Planned** for the admin screen. The engine already supports it (`humorEvents` in `engine.ts`) | unit: *falls back to Chill where the admin turned humor off* |
+| Default tone for new accounts | admin settings, `lib/auth/server.ts` | manual |
+| Custom lines per situation and language, switched on and off | admin NEXA lines, `services/nexa-lines.ts` | e2e: *a line that mocks students is refused* |

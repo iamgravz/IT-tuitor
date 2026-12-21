@@ -1,6 +1,5 @@
-# Every push and pull request: dependency audit, type check, unit tests and end-to-end tests in headless Chrome.
-# Deploying is Vercel's own Git integration, no token needed. Its build (npm run vercel-build) runs the type check
-# and unit tests again, so a push that fails them is not deployed.
+# Every push and pull request: dependency audit, lint, type check, unit tests, production build and
+# end-to-end tests in headless Chromium. Deploying is Vercel's own Git integration, no token needed.
 name: CI
 
 on:
@@ -16,7 +15,7 @@ jobs:
   test:
     name: Tests and checks
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
 
     steps:
       - uses: actions/checkout@v5
@@ -29,15 +28,42 @@ jobs:
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
 
-      - name: Dependency audit
-        run: npm audit --audit-level=moderate
+      # Throwaway values made fresh for this run; the database is PGlite inside the runner.
+      - name: Test environment
+        run: |
+          echo "BETTER_AUTH_SECRET=$(openssl rand -base64 32)" >> "$GITHUB_ENV"
+          echo "SEED_ADMIN_PASSWORD=$(openssl rand -hex 16)" >> "$GITHUB_ENV"
+          echo "SEED_STUDENT_PASSWORD=$(openssl rand -hex 16)" >> "$GITHUB_ENV"
 
-      - name: Static analysis (TypeScript, checkJs)
-        run: npm run analyse
+      # Two known advisories are reviewed in README (Security): DOMPurify inside Monaco's prebuilt bundle
+      # (needs SAFE_FOR_TEMPLATES, which Monaco never sets) and esbuild under drizzle-kit (a dev server
+      # never run in production). Anything critical fails the build.
+      - name: Dependency audit
+        run: npm audit --audit-level=critical --omit=dev
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Type check
+        run: npm run typecheck
 
       - name: Unit tests
         run: npm test
 
-      # A real Chrome clicking through the built site: keyboard, phone width, the CSP, every tutor reaction.
-      - name: End-to-end tests (headless Chrome)
-        run: npm run e2e
+      - name: Production build
+        run: npm run build
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      # Seeds a fresh database, starts the dev server and clicks through every page and flow.
+      - name: End-to-end tests
+        run: npm run test:e2e
+
+      - name: Keep the report when tests fail
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
