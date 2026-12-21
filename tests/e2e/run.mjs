@@ -556,13 +556,20 @@ async function main() {
         cwd: root, env: { ...process.env, PORT: String(port) }, stdio: 'ignore',
     });
     const profile = mkdtempSync(join(tmpdir(), 'tuitor-e2e-chrome-'));
-    const debugPort = await freePort();
     const chrome = spawn(findChrome(), [
         // CI machines block the sandbox Chrome normally runs in; on a person's own computer it stays on.
-        ...(process.env.CI ? ['--no-sandbox'] : []),
+        // /dev/shm is small on CI machines, and Chrome crashes when it fills up.
+        ...(process.env.CI ? ['--no-sandbox', '--disable-dev-shm-usage'] : []),
         '--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check', '--hide-scrollbars',
-        `--remote-debugging-port=${debugPort}`, `--user-data-dir=${profile}`, 'about:blank',
-    ], { stdio: 'ignore' });
+        // Port 0: Chrome picks a free port and prints its address, so there is no race for a port.
+        '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank',
+    ], { stdio: ['ignore', 'ignore', 'pipe'] });
+    // Chrome prints "DevTools listening on ws://..." on stderr; the rest of stderr explains a failed start.
+    let chromeOutput = '';
+    chrome.stderr?.on('data', (chunk) => { chromeOutput += String(chunk); });
+    /** @type {number | null} */
+    let chromeExit = null;
+    chrome.on('exit', (code) => { chromeExit = code ?? -1; });
 
     /** @type {{ name: string, ok: boolean }[]} */
     const results = [];
@@ -571,8 +578,18 @@ async function main() {
 
     try {
         await waitFor(() => fetch(`${base}/demo/`).then((r) => r.ok), 'the site server');
-        const { webSocketDebuggerUrl } = await waitFor(() => fetch(`http://127.0.0.1:${debugPort}/json/version`).then((r) => r.json()), 'Chrome');
-        browser = await Browser.connect(webSocketDebuggerUrl);
+        /** @type {string} */
+        let webSocketUrl;
+        try {
+            webSocketUrl = String(await waitFor(() => {
+                if (chromeExit !== null) throw new Error(`Chrome exited with code ${chromeExit}.`);
+                return chromeOutput.match(/DevTools listening on (ws:\/\/\S+)/)?.[1];
+            }, 'Chrome to start', 30000));
+        } catch (error) {
+            const said = chromeOutput.trim().split('\n').slice(-8).join('\n        ');
+            throw new Error(`${error instanceof Error ? error.message : error}\n        Chrome said: ${said || '(nothing)'}`);
+        }
+        browser = await Browser.connect(webSocketUrl);
         const chosen = Object.entries(tests).filter(([name]) => name.toLowerCase().includes(only));
         console.log(`Running ${chosen.length} end-to-end tests in headless Chrome against ${base}\n`);
 
