@@ -3,78 +3,46 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="IT Tuitor: an AI tutor for IT students with a warm, Filipino-friendly personality.">
 <title>IT Tuitor: personality demo</title>
-<style>
-  :root { --bg:#f6f7f9; --card:#fff; --ink:#1d2330; --muted:#636b7a; --line:#dde1e7; --accent:#2f6fde; --ok:#1f8a4c; --bad:#c2412d; }
-  * { box-sizing: border-box; }
-  body { margin:0; font:15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--ink); }
-  main { max-width: 980px; margin: 0 auto; padding: 24px 16px 48px; display:grid; grid-template-columns: 1fr 300px; gap:20px; }
-  @media (max-width: 800px) { main { grid-template-columns: 1fr; } }
-  h1 { font-size: 22px; margin: 0 0 4px; } h2 { font-size: 15px; margin: 0 0 10px; }
-  .sub { color: var(--muted); margin: 0 0 16px; }
-  .card { background: var(--card); border:1px solid var(--line); border-radius: 10px; padding: 18px; margin-bottom: 16px; }
-  .q { font-weight: 600; margin-bottom: 12px; }
-  .opts { display:grid; gap:8px; }
-  .opts button, .actions button, .seg button, .primary { font: inherit; border:1px solid var(--line); background:#fff; border-radius:8px; padding:9px 12px; text-align:left; cursor:pointer; }
-  .opts button:hover:not(:disabled) { border-color: var(--accent); }
-  .opts button.right { border-color: var(--ok); background:#eaf7ef; }
-  .opts button.wrong { border-color: var(--bad); background:#fcecea; }
-  .opts button:disabled { cursor: default; }
-  .bubble { white-space: pre-wrap; background:#f1f5fd; border-left:3px solid var(--accent); border-radius: 6px; padding:12px 14px; margin-top: 14px; }
-  .bubble code, .bubble .code { font-family: ui-monospace, Consolas, monospace; background:#e3e9f6; padding:0 4px; border-radius:4px; }
-  .meta { color: var(--muted); font-size: 12px; margin-top: 6px; }
-  .actions { display:flex; flex-wrap:wrap; gap:8px; margin-top: 10px; }
-  .actions button { background:#fff; border-color: var(--accent); color: var(--accent); }
-  .primary { background: var(--accent); color:#fff; border-color: var(--accent); text-align:center; }
-  .row { display:flex; gap:8px; align-items:center; justify-content: space-between; margin-top: 14px; }
-  .progress { color: var(--muted); font-size: 13px; }
-  .seg { display:flex; flex-wrap:wrap; gap:6px; margin-bottom: 12px; }
-  .seg button { padding:6px 10px; font-size: 13px; }
-  .seg button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color:#fff; }
-  .seg button:disabled { opacity: .4; cursor: not-allowed; }
-  label { display:block; font-size: 13px; margin: 8px 0 4px; color: var(--muted); }
-  select, textarea, input[type=text] { width:100%; font: inherit; padding:7px 8px; border:1px solid var(--line); border-radius:6px; }
-  textarea { min-height: 70px; resize: vertical; }
-  .check { display:flex; gap:8px; align-items:center; font-size:13px; margin: 6px 0; color: var(--ink); }
-  .check input { margin:0; }
-  .chat { display:flex; gap:8px; margin-top: 10px; }
-  .chat input { flex:1; }
-  .small { font-size: 12px; color: var(--muted); }
-</style>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+<script type="module" src="app.js"></script>
 </head>
 <body>
 <main>
-  <section>
-    <h1>IT Tuitor</h1>
+  <section aria-labelledby="title">
+    <h1 id="title">IT Tuitor</h1>
     <p class="sub">Personality demo: answer the Git quiz and watch how the tutor reacts.</p>
 
     <div class="card" id="quiz">
       <div class="progress" id="progress"></div>
-      <div class="q" id="question"></div>
-      <div class="opts" id="options"></div>
-      <div id="feedback"></div>
+      <h2 class="q" id="question"></h2>
+      <div class="opts" id="options" role="group" aria-labelledby="question"></div>
+      <div id="feedback" aria-live="polite"></div>
       <div class="row">
         <span class="small" id="streak"></span>
-        <button class="primary" id="next" hidden>Next</button>
+        <button type="button" class="primary" id="next" hidden>Next</button>
       </div>
     </div>
 
     <div class="card">
       <h2>Talk to the tutor</h2>
       <p class="small">With language set to Auto, the tutor matches how you write. Try "Hindi ko gets yung staging area" or "I don't get the staging area".</p>
-      <div class="chat">
-        <input type="text" id="chatInput" placeholder="Type something…">
-        <button class="primary" id="chatSend">Send</button>
-      </div>
-      <div class="meta" id="chatMeta"></div>
+      <form class="chat" id="chat">
+        <label for="chatInput" class="visually-hidden">Message to the tutor</label>
+        <input type="text" id="chatInput" placeholder="Type something…" autocomplete="off">
+        <button type="submit" class="primary">Send</button>
+      </form>
+      <div class="meta" id="chatMeta" aria-live="polite"></div>
     </div>
   </section>
 
-  <aside>
+  <aside aria-label="Settings">
     <div class="card">
       <h2>Student settings</h2>
-      <label>Tutor personality</label>
-      <div class="seg" id="toneSeg"></div>
+      <span class="label" id="toneLabel">Tutor personality</span>
+      <div class="seg" id="toneSeg" role="group" aria-labelledby="toneLabel"></div>
       <label for="lang">Language</label>
       <select id="lang">
         <option value="">Use admin default</option>
@@ -95,185 +63,13 @@
         <option value="taglish">Taglish</option>
         <option value="tl">Tagalog</option>
       </select>
-      <label>Allowed personalities</label>
-      <div id="allowed"></div>
-      <label>Humor allowed on</label>
-      <div id="events"></div>
+      <fieldset id="allowed"><legend>Allowed personalities</legend></fieldset>
+      <fieldset id="events"><legend>Humor allowed on</legend></fieldset>
       <label for="custom">Custom "correct" lines (one per line)</label>
       <textarea id="custom" placeholder="Correct! Pasado sa code review. ✅"></textarea>
-      <div class="small" id="customNote"></div>
+      <div class="small" id="customNote" aria-live="polite"></div>
     </div>
   </aside>
 </main>
-
-<script type="module">
-import { createTutor, TONES, TONE_LABELS, EVENTS, findHumiliation } from '../src/personality/index.js';
-
-const QUESTIONS = [
-  { q: 'What command stages a file?', topic: 'Git', concept: 'git-staging',
-    options: ['git push', 'git add', 'git commit', 'git status'], answer: 1,
-    explain: {
-      wrong: '`git add` puts changes in the staging area. `git push` comes much later: it sends commits to the remote repository.\n\nWorking Directory\n↓ git add\nStaging Area\n↓ git commit\nLocal Repository\n↓ git push\nGitHub',
-      again: 'Another way to see it: the staging area is your "ready to submit" folder. `git add` puts files in it, `git commit` seals the folder, and `git push` hands it to GitHub. Staging is always step one.',
-    },
-    aside: { en: 'Pushing right away is like submitting the assignment before it\'s ready. 😂', fil: 'Nag-push ka agad. Parang nag-submit ka agad kahit hindi pa ready ang assignment. 😂' } },
-  { q: 'Which command records the staged changes in your local repository?', topic: 'Git', concept: 'git-commit',
-    options: ['git add', 'git commit', 'git push', 'git clone'], answer: 1,
-    explain: { wrong: '`git commit` saves a snapshot of whatever is in the staging area into your local repository. Nothing leaves your computer yet.' } },
-  { q: 'You ran git add and git commit. Which command uploads the commit to GitHub?', topic: 'Git', concept: 'git-push',
-    options: ['git pull', 'git fetch', 'git push', 'git merge'], answer: 2,
-    explain: { wrong: '`git push` sends your local commits to the remote. `git pull` and `git fetch` go the other direction: they bring changes down.' },
-    aside: { en: 'Committed but not pushed: like feelings you still haven\'t said out loud. 😂', fil: 'Nag-commit ka na, pero hindi pa naka-push. Parang feelings mo—hindi mo pa rin sinasabi. 😂' } },
-  { q: 'Which command stages changes for the next commit?', topic: 'Git', concept: 'git-staging',
-    options: ['git commit -a', 'git add', 'git push', 'git log'], answer: 1,
-    explain: {
-      wrong: '`git add` stages changes. `git commit -a` skips staging for tracked files, which is a shortcut, not staging itself.',
-      again: 'Another way to see it: the staging area is your "ready to submit" folder. `git add` puts files in it, `git commit` seals the folder, and `git push` hands it to GitHub. Staging is always step one.',
-    } },
-  { q: 'Two branches changed the same line of the same file. What happens when you merge them?', topic: 'Git', concept: 'git-merge-conflict',
-    options: ['Git picks the newest change', 'A merge conflict', 'The merge is cancelled', 'Both lines are kept'], answer: 1,
-    explain: { wrong: 'Git cannot decide which version is right, so it stops with a merge conflict. You open the file, pick or combine the lines between the <<<<<<< and >>>>>>> markers, then `git add` and `git commit`.' },
-    aside: { en: 'Merge conflict: the two branches just couldn\'t agree.', fil: 'Merge conflict. Mukhang hindi nagkasundo ang dalawang branch.' } },
-];
-
-const admin = { humorEnabled: true, language: 'auto', allowedTones: [...TONES], humorEvents: [...EVENTS], customLines: {}, customLinesReplace: false };
-const student = { tone: null, language: null };
-const tutor = createTutor({ admin, student });
-
-let i = 0, score = 0;
-const topicScore = new Map();
-let previousPercent = null;
-
-const $ = (id) => document.getElementById(id);
-const esc = (s) => s.replace(/[&<>]/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;' }[c]));
-const fmt = (s) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>');
-
-function render() {
-  $('feedback').innerHTML = '';
-  $('next').hidden = true;
-  if (i >= QUESTIONS.length) return finish();
-  const item = QUESTIONS[i];
-  $('progress').textContent = `Question ${i + 1} of ${QUESTIONS.length} · ${item.topic}`;
-  $('question').textContent = item.q;
-  $('options').innerHTML = '';
-  item.options.forEach((label, k) => {
-    const b = document.createElement('button');
-    b.innerHTML = label.startsWith('git') ? `<code>${esc(label)}</code>` : esc(label);
-    b.onclick = () => answer(k, b);
-    $('options').appendChild(b);
-  });
-}
-
-function bubble(result, extraActions = []) {
-  const actions = [...(result.actions || []), ...extraActions];
-  return `<div class="bubble">${fmt(result.text)}</div>
-    <div class="meta">event: ${result.event ?? '—'} · tone: ${result.tone ?? tutor.settings.tone} · language: ${result.variant}${result.explainDifferently ? ' · explaining it differently' : ''}</div>
-    ${actions.length ? `<div class="actions">${actions.map((a) => `<button type="button">${esc(a)}</button>`).join('')}</div>` : ''}`;
-}
-
-function answer(k, btn) {
-  const item = QUESTIONS[i];
-  const correct = k === item.answer;
-  [...$('options').children].forEach((b, idx) => { b.disabled = true; if (idx === item.answer) b.classList.add('right'); });
-  if (!correct) btn.classList.add('wrong');
-  const t = topicScore.get(item.concept) || { topic: labelFor(item.concept), correct: 0, total: 0 };
-  t.total += 1; if (correct) { t.correct += 1; score += 1; }
-  topicScore.set(item.concept, t);
-
-  // A repeated mistake gets the alternative explanation, if the question has one.
-  const r = tutor.onAnswer({
-    correct, topic: item.topic, conceptId: item.concept,
-    explanation: correct ? '' : item.explain.wrong,
-    aside: item.aside,
-  });
-  if (r.explainDifferently && item.explain.again) {
-    r.text = [r.opener, item.explain.again, r.aside].filter(Boolean).join('\n\n');
-  }
-  $('feedback').innerHTML = bubble(r);
-  $('next').hidden = false;
-  $('next').textContent = i === QUESTIONS.length - 1 ? 'See results' : 'Next';
-}
-
-function labelFor(concept) {
-  return { 'git-staging': 'Staging (git add)', 'git-commit': 'Commits', 'git-push': 'Push & remotes', 'git-merge-conflict': 'Merge conflicts' }[concept] || concept;
-}
-
-function finish() {
-  $('progress').textContent = 'Results';
-  $('question').textContent = '';
-  $('options').innerHTML = '';
-  const r = tutor.onExamComplete({ score, total: QUESTIONS.length, topics: [...topicScore.values()], previousPercent });
-  $('feedback').innerHTML = bubble(r);
-  previousPercent = r.percent;
-  $('next').hidden = false;
-  $('next').textContent = 'Retake quiz';
-  $('next').onclick = () => { i = 0; score = 0; topicScore.clear(); $('next').onclick = next; render(); };
-}
-
-function next() { i += 1; render(); }
-$('next').onclick = next;
-
-// --- settings UI ---
-function apply() {
-  tutor.updateSettings({ admin, student });
-  renderTone();
-}
-
-function renderTone() {
-  const seg = $('toneSeg');
-  seg.innerHTML = '';
-  for (const tone of TONES) {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.textContent = TONE_LABELS[tone];
-    b.setAttribute('aria-pressed', String(tutor.settings.tone === tone));
-    b.disabled = !tutor.settings.allowedTones.includes(tone) || (!admin.humorEnabled && (tone === 'friendly' || tone === 'chaotic'));
-    b.onclick = () => { student.tone = tone; apply(); };
-    seg.appendChild(b);
-  }
-}
-
-$('lang').onchange = (e) => { student.language = e.target.value || null; apply(); };
-$('humorOn').onchange = (e) => { admin.humorEnabled = e.target.checked; apply(); };
-$('adminLang').onchange = (e) => { admin.language = e.target.value; apply(); };
-
-for (const tone of TONES) {
-  const l = document.createElement('label'); l.className = 'check';
-  l.innerHTML = `<input type="checkbox" ${tone === 'professional' ? 'checked disabled' : 'checked'}> ${TONE_LABELS[tone]}${tone === 'professional' ? ' (always on)' : ''}`;
-  l.querySelector('input').onchange = (e) => {
-    admin.allowedTones = e.target.checked ? [...new Set([...admin.allowedTones, tone])] : admin.allowedTones.filter((t) => t !== tone);
-    apply();
-  };
-  $('allowed').appendChild(l);
-}
-for (const ev of EVENTS) {
-  const l = document.createElement('label'); l.className = 'check';
-  l.innerHTML = `<input type="checkbox" checked> ${ev}`;
-  l.querySelector('input').onchange = (e) => {
-    admin.humorEvents = e.target.checked ? [...new Set([...admin.humorEvents, ev])] : admin.humorEvents.filter((x) => x !== ev);
-    apply();
-  };
-  $('events').appendChild(l);
-}
-$('custom').oninput = (e) => {
-  const lines = e.target.value.split('\n').map((s) => s.trim()).filter(Boolean);
-  const blocked = lines.filter((s) => findHumiliation(s).length);
-  admin.customLines = { correct: { en: lines, fil: lines } };
-  $('customNote').textContent = blocked.length ? `Blocked (humiliating): ${blocked.join(' | ')}` : (lines.length ? `${lines.length} custom line(s) added to the pool.` : '');
-  apply();
-};
-
-$('chatSend').onclick = () => {
-  const text = $('chatInput').value.trim();
-  if (!text) return;
-  tutor.observeStudentMessage(text);
-  $('chatInput').value = '';
-  $('chatMeta').textContent = `Detected language: ${tutor.variant === 'en' ? 'English' : 'Tagalog/Taglish'} · tutor says: ${tutor.thinking()}`;
-};
-$('chatInput').onkeydown = (e) => { if (e.key === 'Enter') $('chatSend').click(); };
-
-renderTone();
-render();
-</script>
 </body>
 </html>
