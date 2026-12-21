@@ -5,14 +5,25 @@
 //   student - what the student picks inside those limits (Settings page)
 // resolveSettings() merges them into the effective settings for one session.
 
+/** @typedef {import('./types.js').Tone} Tone */
+/** @typedef {import('./types.js').Language} Language */
+/** @typedef {import('./types.js').TutorEvent} TutorEvent */
+/** @typedef {import('./types.js').AdminSettings} AdminSettings */
+/** @typedef {import('./types.js').StudentSettings} StudentSettings */
+/** @typedef {import('./types.js').Settings} Settings */
+
+/** @type {readonly Tone[]} */
 export const TONES = ['professional', 'chill', 'friendly', 'chaotic'];
+/** @type {readonly Language[]} */
 export const LANGUAGES = ['auto', 'en', 'tl', 'taglish'];
 
+/** @type {readonly TutorEvent[]} */
 export const EVENTS = [
   'correct', 'wrong', 'repeatMistake', 'struggling', 'improved',
   'perfect', 'highScore', 'lowScore', 'examComplete', 'thinking',
 ];
 
+/** @type {Record<Tone, string>} */
 export const TONE_LABELS = {
   professional: 'Professional',
   chill: 'Chill',
@@ -20,6 +31,7 @@ export const TONE_LABELS = {
   chaotic: 'Chaotic IT',
 };
 
+/** @type {Readonly<Required<AdminSettings>>} */
 export const DEFAULT_ADMIN = Object.freeze({
   humorEnabled: true,
   defaultTone: 'friendly',
@@ -33,16 +45,30 @@ export const DEFAULT_ADMIN = Object.freeze({
   customLinesReplace: false,
 });
 
+/** @type {Readonly<StudentSettings>} */
 export const DEFAULT_STUDENT = Object.freeze({
   tone: null,       // null = use admin default
   language: null,   // null = use admin default
 });
 
+/**
+ * The value if it is one of the allowed ones, otherwise the fallback.
+ * @template {string} T
+ * @param {unknown} value
+ * @param {readonly T[]} allowed
+ * @param {T} fallback
+ * @returns {T}
+ */
 function pick(value, allowed, fallback) {
-  return allowed.includes(value) ? value : fallback;
+  return allowed.includes(/** @type {T} */ (value)) ? /** @type {T} */ (value) : fallback;
 }
 
+/**
+ * @param {AdminSettings} [admin]
+ * @returns {Required<AdminSettings>}
+ */
 export function resolveAdmin(admin = {}) {
+  /** @type {Required<AdminSettings>} */
   const merged = { ...DEFAULT_ADMIN, ...admin };
   merged.allowedTones = (merged.allowedTones || []).filter((t) => TONES.includes(t));
   // Professional is always available: a student can always ask for a serious session.
@@ -53,6 +79,11 @@ export function resolveAdmin(admin = {}) {
   return merged;
 }
 
+/**
+ * @param {AdminSettings} [admin]
+ * @param {StudentSettings} [student]
+ * @returns {Settings}
+ */
 export function resolveSettings(admin = {}, student = {}) {
   const a = resolveAdmin(admin);
   const s = { ...DEFAULT_STUDENT, ...student };

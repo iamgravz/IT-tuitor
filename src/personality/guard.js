@@ -21,7 +21,11 @@ const BANNED_PATTERNS = [
   /\beven\s+a\s+(child|kid)\b/i,
 ];
 
-// Returns the list of problems found. Empty array = safe.
+/**
+ * The humiliating phrases found in the text. Empty array = safe.
+ * @param {string} [text]
+ * @returns {string[]}
+ */
 export function findHumiliation(text = '') {
   return BANNED_PATTERNS.filter((re) => re.test(text)).map((re) => {
     const m = String(text).match(re);
@@ -29,12 +33,18 @@ export function findHumiliation(text = '') {
   });
 }
 
+/** @param {string} [text] */
 export function isSafe(text = '') {
   return findHumiliation(text).length === 0;
 }
 
 // Drop any sentence that breaks the rule and keep the rest.
 // Falls back to `fallback` if nothing is left.
+/**
+ * @param {string} [text]
+ * @param {string} [fallback]
+ * @returns {string}
+ */
 export function sanitize(text = '', fallback = '') {
   const sentences = String(text).split(/(?<=[.!?])\s+/);
   const kept = sentences.filter((s) => isSafe(s));

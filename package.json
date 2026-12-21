@@ -5,12 +5,20 @@
   "type": "module",
   "main": "src/personality/index.js",
   "scripts": {
-    "test": "node --test \"tests/**/*.test.js\"",
-    "demo": "node scripts/serve.js"
+    "test": "node --test \"tests/unit/**/*.test.js\"",
+    "analyse": "tsc -p tsconfig.json",
+    "build": "node scripts/build.js",
+    "e2e": "node tests/e2e/run.mjs",
+    "demo": "npm run build && node scripts/serve.js",
+    "check": "npm run analyse && npm test && npm run e2e"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=22"
   },
   "license": "UNLICENSED",
-  "private": true
+  "private": true,
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "typescript": "5.9.3"
+  }
 }

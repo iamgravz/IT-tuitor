@@ -4,6 +4,10 @@
 import { resolveSettings } from './config.js';
 import { variantFor } from './language.js';
 
+/** @typedef {import('./types.js').Tone} Tone */
+/** @typedef {import('./types.js').Language} Language */
+
+/** @type {Record<Tone, string[]>} */
 const TONE_RULES = {
   professional: [
     'Tone: Professional. Concise and academically focused.',
@@ -25,6 +29,7 @@ const TONE_RULES = {
   ],
 };
 
+/** @type {Record<Language, string>} */
 const LANGUAGE_RULES = {
   en: 'Language: reply in English.',
   tl: 'Language: reply mostly in Tagalog, keeping technical terms in English.',
@@ -32,6 +37,15 @@ const LANGUAGE_RULES = {
   auto: 'Language: match the student. If they write in English, reply in English; if they use Tagalog or Taglish, reply in Taglish. Switch naturally.',
 };
 
+/**
+ * @param {object} [options]
+ * @param {import('./types.js').AdminSettings} [options.admin]
+ * @param {import('./types.js').StudentSettings} [options.student]
+ * @param {string} [options.subject]
+ * @param {string[]} [options.studentHistory]  recent student messages, for Auto language
+ * @param {import('./types.js').PromptContext} [options.context]
+ * @returns {string}
+ */
 export function buildSystemPrompt({
   admin = {},
   student = {},
@@ -40,6 +54,7 @@ export function buildSystemPrompt({
   context = {},
 } = {}) {
   const s = resolveSettings(admin, student);
+  /** @type {string[]} */
   const lines = [];
 
   lines.push(
@@ -88,6 +103,7 @@ export function buildSystemPrompt({
   }
 
   // Facts about this moment, so humor can be about the actual question and progress.
+  /** @type {string[]} */
   const facts = [];
   if (context.topic) facts.push(`Topic: ${context.topic}`);
   if (context.question) facts.push(`Question: ${context.question}`);

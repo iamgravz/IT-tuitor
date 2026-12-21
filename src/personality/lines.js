@@ -10,6 +10,9 @@
 //   - jokes are about the bug, the code, the situation, or the tutor itself
 //   - keep standard English technical terms ("staging area", "merge conflict")
 
+/** @typedef {import('./types.js').LinesByVariant} LinesByVariant */
+
+/** @type {Record<import('./types.js').TutorEvent, Record<import('./types.js').Tone, LinesByVariant>>} */
 export const LINES = {
   correct: {
     professional: {
@@ -326,6 +329,7 @@ export const LINES = {
 
 // Topic asides: an optional one-liner after the explanation, tied to the question's topic.
 // Only used in friendly/chaotic tones, and not every time (see HUMOR_RATE in tutor.js).
+/** @type {Record<import('./types.js').TopicKey, { correct: LinesByVariant, wrong: LinesByVariant }>} */
 export const TOPIC_ASIDES = {
   git: {
     correct: {
@@ -399,6 +403,7 @@ export const TOPIC_ASIDES = {
 };
 
 // Topic names normalised to the keys above.
+/** @type {Record<string, import('./types.js').TopicKey>} */
 export const TOPIC_ALIASES = {
   git: 'git', github: 'git', 'version control': 'git',
   database: 'database', databases: 'database', sql: 'database', mysql: 'database', db: 'database',

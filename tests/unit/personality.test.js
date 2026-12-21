@@ -3,10 +3,11 @@ import assert from 'node:assert/strict';
 import {
   createTutor, buildSystemPrompt, resolveSettings, detectVariant,
   findHumiliation, isSafe, sanitize, LINES, TOPIC_ASIDES, TONES, EVENTS,
-} from '../src/personality/index.js';
+} from '../../src/personality/index.js';
 
-// Deterministic "random": cycles through the given values.
+/** Deterministic "random": cycles through the given values. @param {number[]} values */
 const seq = (...values) => { let i = 0; return () => values[i++ % values.length]; };
+/** @param {number} v */
 const always = (v) => () => v;
 
 function allLines() {
@@ -19,7 +20,7 @@ function allLines() {
 test('every event has lines for every tone and both variants', () => {
   for (const event of EVENTS) {
     for (const tone of TONES) {
-      for (const v of ['en', 'fil']) {
+      for (const v of /** @type {const} */ (['en', 'fil'])) {
         assert.ok(LINES[event]?.[tone]?.[v]?.length > 0, `${event}.${tone}.${v} is empty`);
       }
     }
@@ -45,6 +46,9 @@ test('sanitize drops only the bad sentence', () => {
 
 test('language detection', () => {
   assert.equal(detectVariant(['What does git add do?']), 'en');
+  // English words that look like Tagalog ones ("at", "may") do not count
+  assert.equal(detectVariant(["I don't understand the staging area at all"]), 'en');
+  assert.equal(detectVariant(['May I ask what a merge conflict is?']), 'en');
   assert.equal(detectVariant(['Hindi ko gets yung staging area, ano ba yun?']), 'fil');
   assert.equal(detectVariant(['git add']), 'fil');            // too short: fallback
   assert.equal(detectVariant(['git add'], 'en'), 'en');
