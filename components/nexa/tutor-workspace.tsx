@@ -30,7 +30,7 @@ function ConversationList({ items, active, onPick, onNew, onDelete }: {
               <button type="button" onClick={() => onPick(c.id)} aria-current={c.id === active ? 'true' : undefined}
                 className={cn('flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 pr-8 text-left text-[13px]', c.id === active ? 'bg-accent text-foreground' : 'text-muted-foreground hover:bg-accent/60 hover:text-foreground')}>
                 <span className="min-w-0 flex-1 truncate">{c.title}</span>
-                <span className="shrink-0 font-mono text-[10px]">{timeAgo(c.updatedAt)}</span>
+                <span className="shrink-0 font-mono text-[10px]" suppressHydrationWarning>{timeAgo(c.updatedAt)}</span>
               </button>
               <button type="button" onClick={() => onDelete(c.id)} aria-label={`Delete "${c.title}"`}
                 className="absolute right-1 top-1/2 flex size-6 -translate-y-1/2 items-center justify-center rounded text-muted-foreground opacity-0 hover:bg-background hover:text-destructive focus-visible:opacity-100 group-hover:opacity-100">

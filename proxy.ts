@@ -5,7 +5,7 @@ import { getSessionCookie } from 'better-auth/cookies';
 // Real authorization happens on the server in every page, action and route handler (lib/auth/session.ts).
 
 const AUTH_PAGES = ['/login', '/register', '/forgot-password', '/reset-password'];
-const PUBLIC = ['/', ...AUTH_PAGES];
+const PUBLIC = ['/', '/privacy', ...AUTH_PAGES];
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;

@@ -76,7 +76,8 @@ export default function Landing() {
       </main>
 
       <footer className="mx-auto w-full max-w-6xl px-5 py-8 text-xs text-muted-foreground">
-        NEXA · Built for IT students. Mistakes are just version 0.1 of learning.
+        NEXA · Built for IT students. Mistakes are just version 0.1 of learning. ·{' '}
+        <Link href="/privacy" className="underline underline-offset-2 hover:text-foreground">Privacy</Link>
       </footer>
     </div>
   );

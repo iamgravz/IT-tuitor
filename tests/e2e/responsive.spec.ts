@@ -12,7 +12,7 @@ test.describe('public pages', () => {
     test(`landing and login fit at ${width}px`, async ({ page }) => {
       const { check } = watchErrors(page);
       await page.setViewportSize({ width, height: 800 });
-      for (const path of ['/', '/login', '/register']) {
+      for (const path of ['/', '/login', '/register', '/privacy']) {
         await page.goto(path);
         await expectNoHorizontalOverflow(page);
       }

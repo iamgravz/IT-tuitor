@@ -1,5 +1,7 @@
 'use client';
 
+import Link from 'next/link';
+
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { Loader2 } from 'lucide-react';
@@ -67,6 +69,10 @@ export function RegisterForm({ google }: { google: boolean }) {
           {pending ? <><Loader2 className="size-4 animate-spin" /> Creating account…</> : 'Create account'}
         </Button>
       </form>
+      <p className="text-center text-xs text-muted-foreground">
+        By creating an account you agree to how we handle your data in the{' '}
+        <Link href="/privacy" className="text-primary underline underline-offset-2 hover:decoration-2">privacy policy</Link>.
+      </p>
     </div>
   );
 }

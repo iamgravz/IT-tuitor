@@ -17,7 +17,7 @@ async function scan(page: import('@playwright/test').Page) {
 }
 
 test('public pages', async ({ page }) => {
-  for (const path of ['/', '/login', '/register']) {
+  for (const path of ['/', '/login', '/register', '/privacy']) {
     await page.goto(path);
     await scan(page);
   }

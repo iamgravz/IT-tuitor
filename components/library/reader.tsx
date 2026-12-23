@@ -175,7 +175,7 @@ export function Reader({ data }: { data: ReaderData }) {
               {n.highlight ? <p className="mb-1 border-l-2 border-warning/60 pl-2 text-[12.5px] text-muted-foreground">{n.highlight}</p> : null}
               {n.body ? <p className="whitespace-pre-wrap break-words">{n.body}</p> : null}
               <div className="mt-1 flex items-center justify-between font-mono text-[10.5px] text-muted-foreground">
-                <span>{timeAgo(new Date(n.createdAt))}</span>
+                <span suppressHydrationWarning>{timeAgo(new Date(n.createdAt))}</span>
                 <button type="button" onClick={() => remove(n.id)} className="opacity-60 hover:text-destructive hover:opacity-100" aria-label="Delete note">
                   <Trash2 className="size-3" />
                 </button>

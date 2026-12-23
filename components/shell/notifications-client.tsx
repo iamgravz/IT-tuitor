@@ -42,7 +42,7 @@ export function NotificationsClient({ notices }: { notices: Notice[] }) {
               <li key={n.id} className="flex items-start gap-2.5 px-3 py-2 text-[13px]">
                 {n.kind === 'badge' ? <Award className="mt-0.5 size-3.5 shrink-0 text-warning" aria-hidden="true" /> : <Zap className="mt-0.5 size-3.5 shrink-0 text-primary" aria-hidden="true" />}
                 <span className="min-w-0 flex-1">{n.text}</span>
-                <time className="shrink-0 font-mono text-[11px] text-muted-foreground" dateTime={n.at}>{timeAgo(n.at)}</time>
+                <time className="shrink-0 font-mono text-[11px] text-muted-foreground" dateTime={n.at} suppressHydrationWarning>{timeAgo(n.at)}</time>
               </li>
             ))}
           </ul>
